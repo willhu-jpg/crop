@@ -19,11 +19,11 @@ void restore() {
 
     criu_t checkpoint_metadata;
     int num_bytes_read = my_fat32_read("METADATA.TXT", (char *) &checkpoint_metadata);
-    if(num_bytes_read) {
+    if(num_bytes_read > 0) {
         printk("[criu.c] Read %d bytes from METADATA\n", num_bytes_read);
         print_metadata(checkpoint_metadata);
     } else {
-        printk("[criu.c] Could not read METADATA.TXT\n");
+        panic("[criu.c] Could not read METADATA.TXT\n");
     }
     
     uint32_t *sp = checkpoint_metadata.sp;
@@ -38,10 +38,10 @@ void restore() {
     // Read out the PROGRAM
     uint32_t PROG_OUT[prog_size];
     num_bytes_read = my_fat32_read("PROGRAM.TXT", (char *) PROG_OUT);
-    if(num_bytes_read) {
+    if(num_bytes_read > 0) {
         printk("[criu.c] Read %d bytes for [%x, %x]\n", num_bytes_read, code_start, prog_end);
     } else {
-        printk("[criu.c] Could not read PROGRAM.TXT\n");
+        panic("[criu.c] Could not read PROGRAM.TXT\n");
     }
 
     // Restore the program
@@ -53,7 +53,7 @@ void restore() {
     // Read out the STACK and registers
     uint32_t STACK_OUT[stack_size];
     num_bytes_read = my_fat32_read("STACK.TXT", (char *) STACK_OUT);
-    if(num_bytes_read) {
+    if(num_bytes_read > 0) {
         printk("[criu.c] Read %d bytes\n", num_bytes_read);
 
         if (verbose) {
@@ -62,7 +62,7 @@ void restore() {
             }
         }
     } else {
-        printk("[criu.c] Could not read METADATA.TXT\n");
+        panic("[criu.c] Could not read STACK.TXT\n");
     }
 
     // Restore the stack
